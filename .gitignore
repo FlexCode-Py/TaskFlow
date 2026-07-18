@@ -40,6 +40,9 @@ out/
 .pycharm_helpers/
 
 certs/*.pem
+certs/*.key
+certs/jwt-private.pem
+certs/jwt-public.pem
 
 .env
 .env.local
