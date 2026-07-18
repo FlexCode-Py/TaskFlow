@@ -33,9 +33,14 @@ pythonenv*
 *.iml
 *.iws
 *.ipr
+*.key
+*.pem
 out/
 .idea_modules/
 .pycharm_helpers/
+
+jwt-private.pem
+jwt-public.pem
 
 .env
 .env.local
