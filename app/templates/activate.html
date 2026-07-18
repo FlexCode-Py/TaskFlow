@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Активация — TaskFlow</title>
+    <link rel="stylesheet" href="/static/login.css">
+    <style>
+        .info-block {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 22px;
+            text-align: left;
+        }
+        .info-block .label {
+            font-size: 12px;
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+        .info-block .value {
+            font-size: 15px;
+            color: white;
+            font-weight: 500;
+        }
+        .hint {
+            font-size: 12px;
+            color: rgba(255,255,255,0.45);
+            margin-top: 6px;
+        }
+    </style>
+</head>
+<body>
+<div class="auth-card">
+    <div class="brand">TaskFlow</div>
+    <h1>Активация аккаунта</h1>
+    <p class="subtitle">Вас пригласил администратор компании по уникальной ссылке</p>
+
+    <div id="errorMsg" class="error-msg" style="display:none;"></div>
+    <div id="loadingMsg" style="color:rgba(255,255,255,0.6); font-size:14px; margin-bottom:16px;">Загрузка...</div>
+
+    <div id="activateContent" style="display:none;">
+        <div class="info-block">
+            <div class="label">Ваша почта</div>
+            <div class="value" id="userEmail">—</div>
+        </div>
+
+        <form id="activateForm">
+            <input type="hidden" id="activateToken">
+            <div class="field">
+                <label for="password">Задайте пароль для учётной записи *</label>
+                <input type="password" id="password" placeholder="Минимум 6 символов (только латиница)" required minlength="6">
+                <div class="hint">Пароль должен содержать не менее 6 символов (только латиница)</div>
+            </div>
+            <button type="submit" class="btn-submit">Активировать</button>
+        </form>
+    </div>
+
+    <div id="invalidToken" style="display:none; color: #fca5a5; font-size:14px;">
+        Ссылка недействительна или уже была использована.
+        <br><br>
+        <a href="/login" style="color:white;">Перейти ко входу</a>
+    </div>
+</div>
+
+<script src="/static/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow</title>
+    <link rel="stylesheet" href="/static/dashboard.css">
+</head>
+<body>
+
+<!-- TOP BAR -->
+<header class="topbar">
+    <div class="topbar-left">
+        <span class="topbar-logo">TaskFlow</span>
+        <span class="topbar-workspace" id="topbarWorkspaceName">—</span>
+    </div>
+    <div class="topbar-right">
+        <span class="topbar-user" id="topbarUserName"></span>
+        <button class="btn-logout" id="logoutBtn">Выйти</button>
+    </div>
+</header>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <nav class="sidebar-nav">
+            <button class="nav-item active" id="navProfile" onclick="showSection('profile')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+                Профиль
+            </button>
+            <button class="nav-item" id="navDashboard" onclick="showSection('dashboard')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                Канбан-доска
+            </button>
+            <button class="nav-item admin-only" id="navWorkspace" onclick="showSection('workspace')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                Рабочее пространство
+            </button>
+            <button class="nav-item admin-only" id="navUsers" onclick="showSection('users')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                Управление сотрудниками
+            </button>
+        </nav>
+
+        <!-- boards list in sidebar -->
+        <div class="sidebar-boards" id="sidebarBoards" style="display:none;">
+            <div class="sidebar-section-title">Доски</div>
+            <div id="boardsList"></div>
+            <button class="sidebar-action admin-only" id="addBoardBtn" onclick="openCreateBoardModal()">+ Добавить доску</button>
+            <button class="sidebar-action admin-only" id="addColumnBtn" onclick="openCreateColumnModal()" style="display:none;">+ Добавить колонку</button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- ===== PROFILE SECTION ===== -->
+        <section id="sectionProfile" class="section">
+            <div class="page-header">
+                <h2>Профиль</h2>
+            </div>
+            <div class="profile-card">
+                <div class="profile-avatar" id="profileAvatar">—</div>
+                <div class="profile-info">
+                    <div class="profile-name" id="profileFullName">—</div>
+                    <div class="profile-email" id="profileEmail">—</div>
+                    <div class="profile-role" id="profileRole"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== WORKSPACE SECTION (admin) ===== -->
+        <section id="sectionWorkspace" class="section" style="display:none;">
+            <div class="page-header">
+                <h2>Рабочее пространство</h2>
+            </div>
+
+            <!-- Create workspace form (shown when no workspace) -->
+            <div id="createWorkspaceBlock" style="display:none;">
+                <div class="form-card">
+                    <h3>Для начала работы создайте рабочее пространство</h3>
+                    <div class="field">
+                        <label>Название компании *</label>
+                        <input type="text" id="wsName" placeholder="Введите название компании">
+                    </div>
+                    <div class="field">
+                        <label>Описание компании</label>
+                        <textarea id="wsDesc" rows="3" placeholder="Введите описание компании (необязательное поле)"></textarea>
+                    </div>
+                    <div style="display:flex; justify-content:flex-end;">
+                        <button class="btn-primary" onclick="createWorkspace()">Создать</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Workspace info (shown when exists) -->
+            <div id="workspaceInfoBlock" style="display:none;">
+                <div class="info-card">
+                    <div class="info-row">
+                        <span class="info-label">Название</span>
+                        <span id="wsInfoName" class="info-value">—</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Описание</span>
+                        <span id="wsInfoDesc" class="info-value">—</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Создано</span>
+                        <span id="wsInfoDate" class="info-value">—</span>
+                    </div>
+                    <div style="margin-top:16px; display:flex; gap:10px;">
+                        <button class="btn-secondary" onclick="openRenameWorkspaceModal()">Переименовать</button>
+                    </div>
+                </div>
+
+                <!-- Create board (when workspace exists but no board selected) -->
+                <div id="createBoardBlock" style="display:none; margin-top:24px;">
+                    <div class="form-card">
+                        <h3>Создайте канбан-доску</h3>
+                        <div class="field">
+                            <label>Название доски *</label>
+                            <input type="text" id="boardName" placeholder="Введите название доски">
+                        </div>
+                        <div class="field">
+                            <label>Описание</label>
+                            <textarea id="boardDesc" rows="2" placeholder="Описание (необязательно)"></textarea>
+                        </div>
+                        <div style="display:flex; justify-content:flex-end;">
+                            <button class="btn-primary" onclick="createBoard()">Создать доску</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== DASHBOARD / KANBAN SECTION ===== -->
+        <section id="sectionDashboard" class="section" style="display:none;">
+            <div class="page-header" id="boardHeader" style="display:none;">
+                <div>
+                    <h2 id="boardTitle">—</h2>
+                    <span class="board-desc" id="boardDesc"></span>
+                </div>
+                <button class="btn-primary admin-only" id="createTaskBtn" onclick="openCreateTaskModal()">+ Создать задачу</button>
+            </div>
+
+            <div id="noBoardMsg" class="empty-state">
+                <div class="empty-icon"></div>
+                <div>Выберите доску в боковом меню или создайте новую</div>
+            </div>
+
+            <div class="kanban" id="kanbanBoard" style="display:none;"></div>
+        </section>
+
+        <!-- ===== USERS SECTION (admin) ===== -->
+        <section id="sectionUsers" class="section" style="display:none;">
+            <div class="page-header">
+                <h2>Управление сотрудниками</h2>
+                <button class="btn-primary" onclick="openAddUserModal()">+ Добавить сотрудника</button>
+            </div>
+
+            <div id="usersTableWrap">
+                <table class="users-table" id="usersTable">
+                    <thead>
+                        <tr>
+                            <th>Сотрудник</th>
+                            <th>Email</th>
+                            <th>Роль</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersBody"></tbody>
+                </table>
+                <div id="noUsersMsg" class="empty-state" style="display:none;">
+                    <div class="empty-icon"></div>
+                    <div>Сотрудников пока нет. Добавьте первого сотрудника.</div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<!-- ============================================================ -->
+<!-- MODALS -->
+<!-- ============================================================ -->
+
+<!-- Task detail / card modal -->
+<div class="modal-overlay" id="taskModal" style="display:none;" onclick="closeTaskModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+        <button class="modal-close" onclick="closeTaskModal()">✕</button>
+        <div class="modal-body" id="taskModalBody"></div>
+    </div>
+</div>
+
+<!-- Create task modal -->
+<div class="modal-overlay" id="createTaskModal" style="display:none;" onclick="closeCreateTaskModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+        <button class="modal-close" onclick="closeCreateTaskModal()">✕</button>
+        <h3 class="modal-title">Создать задачу</h3>
+        <div class="modal-body">
+            <div class="field">
+                <label>Название задачи *</label>
+                <input type="text" id="newTaskName" placeholder="Введите название задачи">
+            </div>
+            <div class="field">
+                <label>Описание задачи</label>
+                <textarea id="newTaskDesc" rows="3" placeholder="Введите описание задачи"></textarea>
+            </div>
+            <div class="field">
+                <label>Выберите приоритет</label>
+                <div class="priority-select" id="prioritySelect">
+                    <button class="priority-btn" data-id="1" data-color="green" onclick="selectPriority(this)">Low</button>
+                    <button class="priority-btn active" data-id="2" data-color="orange" onclick="selectPriority(this)">Medium</button>
+                    <button class="priority-btn" data-id="3" data-color="red" onclick="selectPriority(this)">High</button>
+                </div>
+                <input type="hidden" id="newTaskPriority" value="2">
+            </div>
+            <div class="two-col">
+                <div class="field">
+                    <label>Дата начала</label>
+                    <input type="date" id="newTaskStart">
+                </div>
+                <div class="field">
+                    <label>Срок выполнения</label>
+                    <input type="date" id="newTaskEnd">
+                </div>
+            </div>
+            <div class="field">
+                <label>Ответственный сотрудник *</label>
+                <select id="newTaskUser">
+                    <option value="">Выберите сотрудника</option>
+                </select>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:8px;">
+                <button class="btn-secondary" onclick="closeCreateTaskModal()">Отмена</button>
+                <button class="btn-primary" onclick="submitCreateTask()">Создать</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add user modal -->
+<div class="modal-overlay" id="addUserModal" style="display:none;" onclick="closeAddUserModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+        <button class="modal-close" onclick="closeAddUserModal()">✕</button>
+        <h3 class="modal-title">Добавить сотрудника</h3>
+        <div class="modal-body">
+            <div class="two-col">
+                <div class="field">
+                    <label>Фамилия *</label>
+                    <input type="text" id="newUserSurname" placeholder="Иванов">
+                </div>
+                <div class="field">
+                    <label>Имя *</label>
+                    <input type="text" id="newUserName" placeholder="Иван">
+                </div>
+            </div>
+            <div class="field">
+                <label>Отчество</label>
+                <input type="text" id="newUserPatronymic" placeholder="Иванович (необязательно)">
+            </div>
+            <div class="field">
+                <label>Email *</label>
+                <input type="email" id="newUserEmail" placeholder="employee@company.com">
+            </div>
+            <div class="field">
+                <label>Роль</label>
+                <select id="newUserRole">
+                    <option value="">— не указана —</option>
+                </select>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:8px;">
+                <button class="btn-secondary" onclick="closeAddUserModal()">Отмена</button>
+                <button class="btn-primary" onclick="submitAddUser()">Создать</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Invite link modal -->
+<div class="modal-overlay" id="inviteLinkModal" style="display:none;" onclick="closeInviteLinkModal(event)">
+    <div class="modal modal-sm" onclick="event.stopPropagation()">
+        <button class="modal-close" onclick="closeInviteLinkModal()">✕</button>
+        <h3 class="modal-title">Сотрудник создан</h3>
+        <div class="modal-body">
+            <p style="color:#64748b; font-size:14px; margin-bottom:16px;">
+                Скопируйте и отправьте эту ссылку сотруднику для активации учётной записи.
+            </p>
+            <div class="invite-link-box">
+                <span id="inviteLinkText"></span>
+                <button class="btn-copy" onclick="copyInviteLink()" id="copyBtn">Копировать</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create board modal -->
+<div class="modal-overlay" id="createBoardModal" style="display:none;" onclick="closeBoardModal(event)">
+    <div class="modal modal-sm" onclick="event.stopPropagation()">
+        <button class="modal-close" onclick="closeBoardModal()">✕</button>
+        <h3 class="modal-title">Новая доска</h3>
+        <div class="modal-body">
+            <div class="field">
+                <label>Название доски *</label>
+                <input type="text" id="modalBoardName" placeholder="Введите название">
+            </div>
+            <div class="field">
+                <label>Описание</label>
+                <textarea id="modalBoardDesc" rows="2" placeholder="Описание (необязательно)"></textarea>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:10px;">
+                <button class="btn-secondary" onclick="closeBoardModal()">Отмена</button>
+                <button class="btn-primary" onclick="submitCreateBoard()">Создать</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create column modal -->
+<div class="modal-overlay" id="createColumnModal" style="display:none;" onclick="closeColumnModal(event)">
+    <div class="modal modal-sm" onclick="event.stopPropagation()">
+        <button class="modal-close" onclick="closeColumnModal()">✕</button>
+        <h3 class="modal-title">Новая колонка</h3>
+        <div class="modal-body">
+            <div class="field">
+                <label>Название колонки *</label>
+                <input type="text" id="newColumnName" placeholder="Например: На проверке">
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:10px;">
+                <button class="btn-secondary" onclick="closeColumnModal()">Отмена</button>
+                <button class="btn-primary" onclick="submitCreateColumn()">Создать</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Rename workspace modal -->
+<div class="modal-overlay" id="renameWsModal" style="display:none;" onclick="closeRenameWsModal(event)">
+    <div class="modal modal-sm" onclick="event.stopPropagation()">
+        <button class="modal-close" onclick="closeRenameWsModal()">✕</button>
+        <h3 class="modal-title">Переименовать пространство</h3>
+        <div class="modal-body">
+            <div class="field">
+                <label>Новое название *</label>
+                <input type="text" id="renameWsName" placeholder="Введите название">
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:10px;">
+                <button class="btn-secondary" onclick="closeRenameWsModal()">Отмена</button>
+                <button class="btn-primary" onclick="submitRenameWorkspace()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reject task modal -->
+<div class="modal-overlay" id="rejectModal" style="display:none;" onclick="closeRejectModal(event)">
+    <div class="modal modal-sm" onclick="event.stopPropagation()">
+        <button class="modal-close" onclick="closeRejectModal()">✕</button>
+        <h3 class="modal-title">Отправить на доработку</h3>
+        <div class="modal-body">
+            <div class="field">
+                <label>Причина / комментарий *</label>
+                <textarea id="rejectComment" rows="3" placeholder="Укажите что нужно исправить"></textarea>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:10px;">
+                <button class="btn-secondary" onclick="closeRejectModal()">Отмена</button>
+                <button class="btn-danger" onclick="submitRejectTask()">Отправить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Complete task modal (employee) -->
+<div class="modal-overlay" id="completeModal" style="display:none;" onclick="closeCompleteModal(event)">
+    <div class="modal modal-sm" onclick="event.stopPropagation()">
+        <button class="modal-close" onclick="closeCompleteModal()">✕</button>
+        <h3 class="modal-title">Отметить как выполненное</h3>
+        <div class="modal-body">
+            <div class="field">
+                <label>Комментарий к результату</label>
+                <textarea id="completeComment" rows="3" placeholder="Опишите что было сделано (необязательно)"></textarea>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:10px;">
+                <button class="btn-secondary" onclick="closeCompleteModal()">Отмена</button>
+                <button class="btn-primary" onclick="submitCompleteTask()">Отправить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/static/js/dashboard.js"></script>
+</body>
+</html>
