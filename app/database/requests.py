@@ -13,9 +13,6 @@ from app.auth import utils as auth_utils
 
 DEFAULT_COLUMN_NAMES = ["К выполнению", "В работе", "Готово"]
 
-
-# ===================== Пользователи / аутентификация =====================
-
 async def create_admin(session: AsyncSession,
                        email: str,
                        hashed_password: str,
@@ -97,8 +94,6 @@ async def get_users_by_workspace(session: AsyncSession,
     return list(result.scalars().all())
 
 
-# ===================== Приглашения / активация =====================
-
 async def create_invitation(session: AsyncSession, user_id: int) -> Invitation:
     token = secrets.token_urlsafe(32)
     invitation = Invitation(token_=token, id=user_id)
@@ -125,9 +120,6 @@ async def activate_user_by_token(session: AsyncSession,
     await session.commit()
     await session.refresh(user)
     return user
-
-
-# ===================== Рабочее пространство =====================
 
 async def create_space(session: AsyncSession,
                        name: str,
@@ -162,8 +154,6 @@ async def update_workspace_name_in_db(session: AsyncSession,
     await session.refresh(space)
     return space
 
-
-# ===================== Канбан-доска / колонки =====================
 
 async def create_board(session: AsyncSession,
                        name: str,
@@ -267,8 +257,6 @@ async def alter_name_column(session: AsyncSession,
     return column
 
 
-# ===================== Задачи =====================
-
 def _parse_datetime(value: str | None) -> datetime | None:
     if not value or not value.strip():
         return None
@@ -364,8 +352,6 @@ async def get_board_full(session: AsyncSession, board_id: int) -> dict | None:
     }
 
 
-# ===================== Комментарии =====================
-
 async def create_comment(session: AsyncSession,
                          task_id: int,
                          user_id: int,
@@ -383,8 +369,6 @@ async def get_comments_by_task(session: AsyncSession, task_id: int) -> list[Comm
     )
     return list(result.scalars().all())
 
-
-# ===================== Приоритеты / роли =====================
 
 async def get_all_priorities(session: AsyncSession) -> list[Priority]:
     result = await session.execute(select(Priority))
