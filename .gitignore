@@ -39,8 +39,7 @@ out/
 .idea_modules/
 .pycharm_helpers/
 
-jwt-private.pem
-jwt-public.pem
+certs/*.pem
 
 .env
 .env.local
